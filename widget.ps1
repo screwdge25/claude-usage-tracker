@@ -54,6 +54,7 @@ $xaml = @'
     <ContextMenu>
       <MenuItem Header="Open dashboard"/>
       <MenuItem Header="Open Wrapped"/>
+      <MenuItem Header="Refresh stats now"/>
       <MenuItem Header="Settings..."/>
       <MenuItem Header="Always on top" IsCheckable="True"/>
       <MenuItem Header="Hide to tray"/>
@@ -68,6 +69,7 @@ $xaml = @'
           <Button.RenderTransform><ScaleTransform x:Name="SparkScale" ScaleX="1" ScaleY="1"/></Button.RenderTransform>
         </Button>
         <Button x:Name="Gear" DockPanel.Dock="Right" Content="&#9881;" Background="Transparent" Foreground="#A1968A" BorderThickness="0" Padding="4,0" Cursor="Hand" ToolTip="Settings"/>
+        <Button x:Name="Refresh" DockPanel.Dock="Right" Content="&#8635;" Background="Transparent" Foreground="#A1968A" BorderThickness="0" Padding="4,0" Cursor="Hand" ToolTip="Refresh stats now"/>
         <Button x:Name="Toggle" DockPanel.Dock="Right" Content="&#9662;" Background="Transparent" Foreground="#A1968A" BorderThickness="0" Padding="6,0" Cursor="Hand" ToolTip="Show more"/>
         <TextBlock Text="Week" Foreground="#A1968A" VerticalAlignment="Center"/>
       </DockPanel>
@@ -120,7 +122,7 @@ $xaml = @'
 '@
 $w = [Windows.Markup.XamlReader]::Parse($xaml)
 $ui = @{}
-foreach ($n in 'Toggle','Week','WeekLeft','WeekBar','WeekReset','Session','SessionReset','More','Today','WeekUse','Bars','Updated','OpenStats','OpenWrapped','Sparkle','SparkScale','Gear','SinceLabel','Logo') { $ui[$n] = $w.FindName($n) }
+foreach ($n in 'Toggle','Week','WeekLeft','WeekBar','WeekReset','Session','SessionReset','More','Today','WeekUse','Bars','Updated','OpenStats','OpenWrapped','Sparkle','SparkScale','Gear','SinceLabel','Logo','Refresh') { $ui[$n] = $w.FindName($n) }
 $logoFile = Join-Path $root 'icon.png'
 if (Test-Path $logoFile) {
     $bi = New-Object System.Windows.Media.Imaging.BitmapImage
@@ -401,13 +403,31 @@ function Open-Settings {
     [void]$d.ShowDialog()
 }
 
+# Refresh now: runs refresh.ps1 (usage reading, tokens, activity) hidden, then re-reads the card.
+$script:refreshProc = $null
+$script:refreshTimer = New-Object Windows.Threading.DispatcherTimer
+$script:refreshTimer.Interval = [TimeSpan]::FromSeconds(2)
+$script:refreshTimer.Add_Tick({
+    if ($null -eq $script:refreshProc -or $script:refreshProc.HasExited) {
+        $script:refreshTimer.Stop()
+        try { Update-Card } catch { $ui.Updated.Text = 'Could not read the data' }
+    }
+})
+function Start-Refresh {
+    if ($null -ne $script:refreshProc -and -not $script:refreshProc.HasExited) { return }
+    $ui.Updated.Text = 'Refreshing...'
+    $args2 = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}"' -f (Join-Path $root 'refresh.ps1')
+    $script:refreshProc = Start-Process -FilePath "$env:SystemRoot\System32\conhost.exe" -ArgumentList $args2 -PassThru
+    $script:refreshTimer.Start()
+}
+
 # Tray icon (notification area): bring the card back, hide it, open pages, exit.
 function Show-Card {
     $w.Show()
     if ($w.WindowState -eq 'Minimized') { $w.WindowState = 'Normal' }
     $w.Topmost = $true
     [void]$w.Activate()
-    $w.Topmost = [bool]$menu[3].IsChecked
+    $w.Topmost = [bool]$menu[4].IsChecked
 }
 $iconFile = Join-Path $root 'icon.ico'
 $script:tray = New-Object System.Windows.Forms.NotifyIcon
@@ -428,9 +448,10 @@ $tm = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$tm.Items.Add('Settings...').Add_Click({ Show-Card; Open-Settings })
 [void]$tm.Items.Add('Open dashboard').Add_Click({ Start-Process (Join-Path $root 'dashboard.html') })
 [void]$tm.Items.Add('Open Wrapped').Add_Click({ Start-Process (Join-Path $root 'wrapped.html') })
+[void]$tm.Items.Add('Refresh stats now').Add_Click({ Start-Refresh })
 $script:trayTop = New-Object System.Windows.Forms.ToolStripMenuItem 'Always on top'
 $script:trayTop.CheckOnClick = $true
-$script:trayTop.Add_Click({ $w.Topmost = $script:trayTop.Checked; $menu[3].IsChecked = $script:trayTop.Checked })
+$script:trayTop.Add_Click({ $w.Topmost = $script:trayTop.Checked; $menu[4].IsChecked = $script:trayTop.Checked })
 [void]$tm.Items.Add($script:trayTop)
 [void]$tm.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 [void]$tm.Items.Add('Exit').Add_Click({ $w.Close() })
@@ -447,11 +468,13 @@ $ui.Toggle.Add_Click({ Set-Expanded ($ui.More.Visibility -ne 'Visible') })
 $menu = $w.ContextMenu.Items
 $menu[0].Add_Click({ Start-Process (Join-Path $root 'dashboard.html') })
 $menu[1].Add_Click({ Start-Process (Join-Path $root 'wrapped.html') })
-$menu[2].Add_Click({ Open-Settings })
-$menu[3].Add_Click({ $w.Topmost = $menu[3].IsChecked; $script:trayTop.Checked = $menu[3].IsChecked })
-$menu[4].Add_Click({ $w.Hide() })
-$menu[5].Add_Click({ $w.Close() })
+$menu[2].Add_Click({ Start-Refresh })
+$menu[3].Add_Click({ Open-Settings })
+$menu[4].Add_Click({ $w.Topmost = $menu[4].IsChecked; $script:trayTop.Checked = $menu[4].IsChecked })
+$menu[5].Add_Click({ $w.Hide() })
+$menu[6].Add_Click({ $w.Close() })
 $ui.Gear.Add_Click({ Open-Settings })
+$ui.Refresh.Add_Click({ Start-Refresh })
 $ui.OpenStats.Add_Click({ Start-Process (Join-Path $root 'dashboard.html') })
 $ui.OpenWrapped.Add_Click({ Start-Process (Join-Path $root 'wrapped.html') })
 

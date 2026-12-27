@@ -21,7 +21,7 @@ var payload embed.FS
 
 const (
 	appName      = "Claude Usage Tracker"
-	appVersion   = "1.0.0"
+	appVersion   = "1.1.0"
 	exeName      = "ClaudeUsageTracker.exe"
 	uninstallKey = `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeUsageTracker`
 
@@ -191,6 +191,7 @@ func install(dir string) {
 		box("The desktop card could not be set up:\n\n"+tail(out, 400), mbIconWarn)
 	}
 	run("powershell.exe", psFile(dir, "make-shortcuts.ps1", "-Exe", exe)...)
+	run("powershell.exe", psFile(dir, "install-refresh.ps1")...) // dashboard buttons (Refresh stats, Import chats)
 	regAdd("DisplayName", "REG_SZ", appName)
 	regAdd("DisplayVersion", "REG_SZ", appVersion)
 	regAdd("InstallLocation", "REG_SZ", dir)
@@ -209,7 +210,7 @@ func uninstall(dir string) {
 	}
 	keep := box("Keep your usage history (the data folder) in case you install again?", mbYesNo|mbIconInfo) == idYes
 	stopWidget()
-	for _, s := range []string{"uninstall.ps1", "uninstall-widget.ps1", "uninstall-tokens.ps1"} {
+	for _, s := range []string{"uninstall.ps1", "uninstall-widget.ps1", "uninstall-tokens.ps1", "uninstall-refresh.ps1"} {
 		run("powershell.exe", psFile(dir, s)...)
 	}
 	run("powershell.exe", "-NoProfile", "-Command",

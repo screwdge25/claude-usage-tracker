@@ -17,6 +17,7 @@ a dashboard with a calendar, a monthly "Wrapped", and a one-file CSV export.
 
 - See how much of your weekly and 5-hour session allowance you use, day by day and month by month, and keep it as history.
 - Find out **which projects** you work on most, what Claude actually did for you (edits, commands, searches), how long your sessions are, and where your tokens go.
+- See how your usage splits between **Claude Code and everything else** (chats, other tools), and add your claude.ai / Desktop chats from a data export.
 - Get a Spotify-style **Wrapped** at the end of each billing month: busiest day, busiest hour, longest streak, biggest project, and a verdict on how it compares with your other months.
 - Export everything (days, weeks, months, billing periods) into one CSV for your own spreadsheets.
 
@@ -29,6 +30,7 @@ Everything is read from your own computer. Nothing is sent anywhere, and nothing
 | Output of the official command `claude -p "/usage"`, run every 30 minutes | weekly % and 5-hour session %, plus the reset times | the usage history, calendar, countdown, auto-detected weekly reset |
 | Claude Code's local logs, `~/.claude/projects/**/*.jsonl` | **counts only**: tokens, prompts, tool calls, edits, sessions, project folder names | tokens, projects, "what Claude did", sessions |
 | Claude Code's local `~/.claude/stats-cache.json` (the data behind its `/stats` screen) | daily messages, sessions, tool calls, longest session | older months and a cross-check |
+| Your claude.ai data export (optional, you import it yourself) | **counts only**: chats and messages per day | the chats section, a Wrapped slide, the CSV |
 | Your settings, `data/config.js` | weekly reset override, billing renewal dates | billing-month "Wrapped" |
 
 **No password, cookie, session key or token is read, stored or sent.** The tracker never stores prompt text or code, only counts.
@@ -67,10 +69,34 @@ Clone or download this repo, then in the folder:
 powershell -ExecutionPolicy Bypass -File .\install.ps1          # recorder, then opens the dashboard
 powershell -ExecutionPolicy Bypass -File .\install-widget.ps1   # desktop card (starts with Windows)
 powershell -ExecutionPolicy Bypass -File .\install-tokens.ps1   # token and activity counting (hourly)
+powershell -ExecutionPolicy Bypass -File .\install-refresh.ps1  # dashboard buttons (Refresh stats, Import chats)
 ```
 
 Remove with the matching `uninstall*.ps1`. Build the installer yourself with `installer/build.sh` (needs Go 1.21+),
 and the zip with `installer/build-portable.sh`.
+
+## Refresh stats
+
+The data updates by itself (usage every 30 minutes, tokens and activity every hour). To update right now:
+
+- **Dashboard:** the **Refresh stats** button takes a fresh usage reading, recounts tokens and activity, then reloads the page.
+  Your browser may ask to open "Console Window Host" (Windows' name for the program that starts the tracker hidden): allow it (tick "always allow" if you like).
+- **Desktop card:** the round arrow in the header, or right-click, **Refresh stats now** (same in the tray menu).
+
+How the dashboard button works: the installer registers a small `claudeusage://` link for your user. It only accepts two requests,
+`refresh` and `import` (chat counts), and runs `handle-url.ps1` from this folder. It cannot run anything else and sends nothing out.
+Remove it with `uninstall-refresh.ps1`. In the manual install, add it with `install-refresh.ps1`.
+
+## Chats from claude.ai and the Desktop app (optional)
+
+Normal chats leave no files on your computer, so they only show up in the usage percentages. To add them to the history:
+
+1. In claude.ai or the Desktop app open **Settings, Privacy, Export data**. An email with a download link arrives after a while.
+2. On the dashboard click **Import claude.ai export** and choose the `.zip` (or `conversations.json`).
+3. The file is read in your browser on your computer. Only **counts per day** (new chats, messages you sent and received) are saved to `data/chats.js`,
+   never the text of your chats. It shows up in the chats section, in Wrapped and in the CSV.
+
+An export is a snapshot. Import a new one now and then to bring it up to date (it replaces the old one).
 
 ## The desktop card
 
@@ -128,6 +154,9 @@ Project names are your folder names, so check screenshots before sharing them.
 
 ## What the numbers mean
 
+- **Claude Code vs everything else:** the usage meter counts all your Claude use, but only Claude Code leaves logs. A rise of the session meter
+  counts as "Claude Code" when Claude Code was active in the hours it could have happened in, otherwise as "chats and other". It is an estimate:
+  hours with both count as Code, so Code is slightly overstated. It starts from your oldest Claude Code log.
 - The weekly percentage from `/usage` is a whole number, so small use does not move it.
   "Today" and "this month" are therefore the sum of how far the 5-hour **session** meter rose
   (100% = one full session). The weekly figure is kept as a second column.
@@ -139,6 +168,7 @@ Project names are your folder names, so check screenshots before sharing them.
 | File | Purpose |
 | --- | --- |
 | `collect.ps1` | one reading: runs `/usage`, saves `readings.csv`, `readings.js`, `state.js` |
+| `refresh.ps1`, `handle-url.ps1`, `install-refresh.ps1` | the Refresh stats button and the chat import link (`claudeusage://`) |
 | `tokens.ps1`, `activity.ps1` | token counts, projects and sessions from the local Claude Code logs |
 | `widget.ps1` | desktop card, tray icon, settings window |
 | `dashboard.html`, `wrapped.html`, `common.js` | the pages (static, they open in your browser) |

@@ -38,12 +38,16 @@ button:hover{border-color:var(--hot)}
 .hrow .bg{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .hrow .bg i{display:block;height:100%;background:var(--hot)}
 h3{margin:18px 0 6px;font:400 16px Georgia,serif}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:6px 0}
+.split i{display:block;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.legend b{font:400 18px Georgia,serif}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+button:disabled{opacity:.6;cursor:default}
 select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
 @media(max-width:640px){.mini{grid-template-columns:repeat(2,1fr)}.hrow{grid-template-columns:100px 1fr auto}}
 @media(max-width:640px){.cards{grid-template-columns:repeat(2,1fr)}.day strong{font-size:13px}.day{aspect-ratio:1}}
 </style></head><body><main>
 <header><div><h1><img src="data:image/png;base64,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" alt="" style="height:1.1em;width:1.1em;vertical-align:-0.15em;margin-right:8px">Claude usage</h1><div class="dim" id="updated"></div></div>
-<div><a href="wrapped.html"><button>Wrapped</button></a> <button id="exportAll" title="One file: every day, week, month and billing period with all the stats">Export everything (CSV)</button></div></header>
+<div><button id="refreshBtn" title="Takes a fresh usage reading and recounts tokens and activity now">Refresh stats</button> <a href="wrapped.html"><button>Wrapped</button></a> <button id="exportAll" title="One file: every day, week, month and billing period with all the stats">Export everything (CSV)</button></div></header>
 <div class="cards" id="cards"></div>
 <div class="note" id="note" hidden></div>
 <section><div class="head"><h2 id="monthName"></h2><div><button id="prev" aria-label="Previous month">&larr;</button> <button id="next" aria-label="Next month">&rarr;</button></div></div>
@@ -51,13 +55,16 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <p class="dim">Each number is session use that day: the sum of how far the 5-hour session meter rose (100% = one full session). Hover a day to also see the weekly allowance used. * = includes a gap of over 3 hours, so some of it may belong to an earlier day.</p></section>
 <section><h2>Last 30 days</h2><div class="bars" id="daily"></div></section>
 <section id="actSec" hidden><div class="head"><h2>Projects and activity</h2><select id="actRange"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="9999">All time</option></select></div>
-<div class="mini" id="actCards"></div><h3>Projects</h3><div id="projBars"></div><h3>What Claude did</h3><div id="toolBars"></div><p class="dim" id="actNote"></p></section>
+<div class="mini" id="actCards"></div><div id="splitBox" hidden><h3>Where your usage went <span class="dim">(estimate)</span></h3><div class="split" id="splitBar"></div><div class="legend" id="splitLegend"></div><p class="dim" id="splitNote"></p></div><h3>Projects</h3><div id="projBars"></div><h3>What Claude did</h3><div id="toolBars"></div><p class="dim" id="actNote"></p></section>
+<section id="chatSec"><div class="head"><h2>Chats on claude.ai and the Desktop app</h2><div><select id="chatRange"><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option><option value="9999">All time</option></select> <input type="file" id="chatFile" accept=".zip,.json" hidden><button id="chatImport" title="Reads your claude.ai data export on this computer and keeps only daily counts">Import claude.ai export</button></div></div>
+<div class="mini" id="chatCards"></div><p class="dim" id="chatNote"></p><div id="chatAct" style="margin-top:8px"></div></section>
 <section><h2>Months</h2><div class="bars" id="monthly"></div><p class="dim">Month totals add up session use: 400% means four full sessions.</p></section>
 </main>
 <script src="data/readings.js"></script>
 <script src="data/tokens.js" onerror="void 0"></script>
 <script src="data/activity.js" onerror="void 0"></script>
 <script src="data/cc-stats.js" onerror="void 0"></script>
+<script src="data/chats.js" onerror="void 0"></script>
 <script src="data/config.js" onerror="void 0"></script>
 <script src="data/state.js" onerror="void 0"></script>
 <script src="common.js"></script>
@@ -90,11 +97,15 @@ if (demo) {
 const days = {}; let prev = null;
 for (const [time, week, session] of list) {
   const at = new Date(time), k = key(at);
-  const day = days[k] || (days[k] = {used:0, sess:0, peak:0, gap:false});
+  const day = days[k] || (days[k] = {used:0, sess:0, peak:0, gap:false, code:0, other:0});
   if (session !== null) {
     day.peak = Math.max(day.peak, session);
     // Session use: how much the session meter rose; a drop means a new session started.
-    if (prev && prev.session !== null) day.sess += session >= prev.session ? session - prev.session : session;
+    if (prev && prev.session !== null) {
+      const rise = session >= prev.session ? session - prev.session : session;
+      day.sess += rise;
+      if (rise > 0 && hasSplit && k >= firstActDate) { if (isCodeRise(prev.at, at)) day.code += rise; else day.other += rise; }
+    }
   }
   if (prev) {
     const reset = weekStart(at) !== weekStart(prev.at) || week < prev.week - 1;
@@ -173,6 +184,15 @@ function renderActivity(){
     cell('+' + humanNum(a.added) + ' / -' + humanNum(a.removed), 'lines changed'), cell(a.sessions, 'sessions' + (a.sessions ? ' (avg ' + fmtDur(a.activeMin/a.sessions) + ')' : '')),
     cell(a.longest ? fmtDur(a.longest[4]) : '-', 'longest session'), cell(humanNum(a.fresh), 'tokens (fresh)')
   ].join('') : '<p class="dim">No activity recorded in this range yet. Run install-tokens.ps1 (it records activity too).</p>';
+  let code = 0, other = 0;
+  if (hasSplit) for (const [k, d] of Object.entries(days)) if (k >= from && k <= to && k >= firstActDate) { code += d.code; other += d.other; }
+  $('splitBox').hidden = !(code + other > 0);
+  if (code + other > 0) {
+    const pc = Math.round(code / (code + other) * 100);
+    $('splitBar').innerHTML = `<i style="width:${pc}%;background:var(--hot)"></i><i style="width:${100-pc}%;background:#7aa2a0"></i>`;
+    $('splitLegend').innerHTML = `<span style="--c:var(--hot)"><b>${pc}%</b> Claude Code</span><span style="--c:#7aa2a0"><b>${100-pc}%</b> chats and other</span>`;
+    $('splitNote').textContent = 'Your usage meter counts everything you do with Claude. Meter rises in hours when Claude Code was active count as Code, the rest as chats and other use. Hours with both count as Code, so Code is slightly overstated. Counted from ' + firstActDate + ', the oldest Claude Code log.';
+  }
   const pr = Object.entries(a.projects), byTok = pr.some(x => x[1].fresh > 0);
   const val = p => byTok ? p.fresh : p.prompts, tot = pr.reduce((s, x) => s + val(x[1]), 0) || 1;
   const rows = pr.sort((x, y) => val(y[1]) - val(x[1])).slice(0, 8), mx = rows.length ? val(rows[0][1]) || 1 : 1;
@@ -189,6 +209,128 @@ function renderActivity(){
 }
 $('actRange').onchange = renderActivity;
 renderActivity();
+
+
+// ---- Chats from your claude.ai data export (kept as daily counts in data/chats.js)
+const launch = u => (window.__launch || (x => {
+  const f = document.createElement('iframe'); f.style.display = 'none'; f.src = x; document.body.appendChild(f);
+  setTimeout(() => f.remove(), 10000);
+}))(u);
+function pollScript(src, cond, ms){
+  return new Promise(res => {
+    const end = Date.now() + ms;
+    (function tick(){
+      const el = document.createElement('script');
+      el.src = src + '?t=' + Date.now();
+      const next = () => { el.remove(); if (cond()) res(true); else if (Date.now() > end) res(false); else setTimeout(tick, 2500); };
+      el.onload = next; el.onerror = next; document.head.appendChild(el);
+    })();
+  });
+}
+function renderChats(){
+  const n = +$('chatRange').value, to = key(now);
+  const from = n >= 9999 ? '0000-00-00' : key(new Date(now.getFullYear(), now.getMonth(), now.getDate()-n+1));
+  if (!hasChats) {
+    $('chatCards').innerHTML = '';
+    $('chatNote').textContent = 'Normal chats leave nothing on your computer, so they are not in the numbers above (they do count in the usage meter). To add them: in claude.ai or the Desktop app open Settings, Privacy, Export data. When the email arrives, download the .zip and choose it with the button. The file is read here on your computer; only counts per day are kept, never the text of your chats.';
+    return;
+  }
+  const c = chatSummary(from, to), cell = (v, l) => `<div><b>${v}</b><span class="dim">${l}</span></div>`;
+  $('chatCards').innerHTML = [cell(c.convs, 'new chats'), cell(c.prompts, 'messages you sent'), cell(c.days, 'days with chats'), cell(c.top ? new Date(c.top[0]+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '-', 'busiest day' + (c.top ? ' (' + c.top[2] + ' messages)' : ''))].join('');
+  const im = window.CHATS.imported ? new Date(window.CHATS.imported) : null;
+  $('chatNote').textContent = 'From your claude.ai export' + (im && !isNaN(im) ? ' imported on ' + im.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '') + '. It does not update by itself: import a new export to refresh it. Counts only, no chat text is saved.';
+}
+async function zipText(file, re){
+  const tail = new Uint8Array(await file.slice(Math.max(0, file.size - 70000)).arrayBuffer());
+  const dv = new DataView(tail.buffer);
+  let e = tail.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('This is not a zip file.');
+  const count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  if (cdOff === 0xFFFFFFFF || cdSize === 0xFFFFFFFF) throw new Error('This zip is too big to read here. Unzip it and choose conversations.json instead.');
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer());
+  const dec = new TextDecoder(); let o = 0;
+  for (let i = 0; i < count; i++) {
+    if (cd.getUint32(o, true) !== 0x02014b50) break;
+    const method = cd.getUint16(o + 10, true), csize = cd.getUint32(o + 20, true), nl = cd.getUint16(o + 28, true), xl = cd.getUint16(o + 30, true), cl = cd.getUint16(o + 32, true), lo = cd.getUint32(o + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, o + 46, nl));
+    o += 46 + nl + xl + cl;
+    if (!re.test(name)) continue;
+    const lh = new DataView(await file.slice(lo, lo + 30).arrayBuffer());
+    const start = lo + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    const blob = file.slice(start, start + csize);
+    if (method === 0) return await blob.text();
+    if (method === 8) return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    throw new Error('Unsupported zip compression.');
+  }
+  throw new Error('conversations.json was not found in this zip.');
+}
+async function parseExport(file){
+  const text = /\.zip$/i.test(file.name) ? await zipText(file, /(^|\/)conversations\.json$/i) : await file.text();
+  const data = JSON.parse(text);
+  if (!Array.isArray(data)) throw new Error('This does not look like conversations.json.');
+  const D = {}; let convs = 0, prompts = 0;
+  const bump = (iso, i) => { const t = new Date(iso); if (isNaN(t)) return; const k = key(t); (D[k] || (D[k] = [0, 0, 0]))[i]++; };
+  for (const c of data) {
+    if (!c || typeof c !== 'object') continue;
+    convs++; bump(c.created_at, 0);
+    for (const m of c.chat_messages || c.messages || []) {
+      const who = m.sender || m.role, at = m.created_at || c.created_at;
+      if (who === 'human' || who === 'user') { bump(at, 1); prompts++; } else if (who === 'assistant') bump(at, 2);
+    }
+  }
+  if (!prompts) throw new Error('No messages found in this file. Is it conversations.json from the claude.ai export?');
+  return { convs, prompts, days: Object.keys(D).sort().map(k => ({ d: k, c: D[k][0], h: D[k][1], a: D[k][2] })) };
+}
+async function packUrl(obj){
+  const gz = await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const u = new Uint8Array(gz); let bin = '';
+  for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+$('chatImport').onclick = () => $('chatFile').click();
+$('chatFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const note = t => { $('chatNote').textContent = t; };
+  try {
+    note('Reading ' + f.name + ' ...');
+    const r = await parseExport(f);
+    const b64 = await packUrl({ v: 1, days: r.days });
+    $('chatAct').innerHTML = '';
+    const first = r.days[0].d, last = r.days[r.days.length - 1].d;
+    if (demo) { note('Demo mode: found ' + r.convs + ' chats and ' + r.prompts + ' messages (' + first + ' to ' + last + '), nothing is saved.'); return; }
+    const saveAs = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['window.CHATS=' + JSON.stringify({ imported: new Date().toISOString(), days: r.days.map(d => [d.d, d.c, d.h, d.a]) }) + ';'], { type: 'text/javascript' })); a.download = 'chats.js'; a.click(); };
+    if (b64.length > 24000) { saveAs(); note('Found ' + r.convs + ' chats and ' + r.prompts + ' messages. The history is too long to hand over directly, so chats.js was downloaded: move it into the tracker\'s data folder and reload this page.'); return; }
+    note('Found ' + r.convs + ' chats and ' + r.prompts + ' messages (' + first + ' to ' + last + '). Click the button to save them to the tracker. Your browser may ask to open "Console Window Host" (that is how the tracker is started): allow it.');
+    const act = $('chatAct'); act.innerHTML = '<button id="chatSave">Save to tracker</button> <button id="chatDl">Download chats.js instead</button>';
+    $('chatDl').onclick = saveAs;
+    $('chatSave').onclick = async () => {
+      act.innerHTML = ''; const t1 = Date.now();
+      note('Saving ...');
+      launch('claudeusage://import?d=' + b64);
+      const ok = await pollScript('data/chats.js', () => window.CHATS && Date.parse(window.CHATS.imported) > t1, 90000);
+      if (ok) location.reload();
+      else { note('The tracker did not answer. Allow the browser prompt, or run install-refresh.ps1 once. Meanwhile chats.js was downloaded: move it into the tracker\'s data folder and reload.'); saveAs(); }
+    };
+  } catch (err) { note('Could not read that file: ' + err.message); }
+};
+$('chatRange').onchange = renderChats;
+renderChats();
+
+// ---- Refresh stats: asks the tracker (through claudeusage://refresh) to read usage and recount now
+$('refreshBtn').onclick = async () => {
+  const b = $('refreshBtn'); if (b.disabled) return;
+  const msg = t => { $('note').hidden = false; $('note').textContent = t; };
+  if (demo) { msg('Demo mode: nothing to refresh.'); return; }
+  b.disabled = true; b.textContent = 'Refreshing...';
+  const t0 = Date.now();
+  launch('claudeusage://refresh');
+  const ok = await pollScript('data/refresh.js', () => window.REFRESH && Date.parse(window.REFRESH.done) > t0, 240000);
+  if (ok) location.reload();
+  else {
+    b.disabled = false; b.textContent = 'Refresh stats';
+    msg('Nothing happened. If your browser asked to open "Console Window Host" (that is how the tracker is started), allow it and try again. If it did not ask, run install-refresh.ps1 once (the installer does this for you). You can also use "Refresh stats now" in the desktop card menu.');
+  }
+};
 
 // ---- One CSV with everything: day, week, month and billing-period rows (row_type says which).
 function buildExport(){
@@ -211,7 +353,7 @@ function buildExport(){
     const t = TK[dt] || (TK[dt] = {i:0,o:0,cw:0,cr:0,m:{}});
     t.i += i; t.o += o; t.cw += cw; t.cr += cr; t.m[model] = (t.m[model]||0) + i + o + cw;
   }
-  const actDates = [...new Set([...(window.ACTIVITY||[]).map(a => a[0]), ...ccDates()])];
+  const actDates = [...new Set([...(window.ACTIVITY||[]).map(a => a[0]), ...ccDates(), ...(hasChats ? window.CHATS.days.map(d => d[0]) : [])])];
   const dayKeys = [...new Set([...Object.keys(days), ...Object.keys(TK), ...actDates])].sort();
   if (!dayKeys.length) return null;
   const useBilling = (CFG.renewals && CFG.renewals.length) || (+CFG.cycleDay || 1) !== 1;
@@ -220,21 +362,22 @@ function buildExport(){
   const hh = h => String(h).padStart(2,'0')+':00', tt = t => pad(t.getHours())+':'+pad(t.getMinutes());
   const topOf = m => Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e[0])[0] || '';
   const actCols = (f, t2) => { const a = actSummary(f, t2), c = ccSummary(f, t2), h = a.rows > 0; return [h?a.prompts:'', h?a.calls:'', h?a.edits:'', h?a.cmds:'', h?a.added:'', h?a.removed:'', h?a.sessions:'', h?num(a.activeMin):'', h?topProject(a):'', c.days?c.messages:'', c.days?c.sessions:'', c.days?c.tools:'', c.tokens||'']; };
+  const extra = (f, t2, code, other, cov) => { const ch = chatSummary(f, t2); return [cov ? num(code) : '', cov ? num(other) : '', hasChats ? ch.convs : '', hasChats ? ch.prompts : '']; };
   const tok = t => t ? [t.i, t.o, t.cw, t.cr, t.i+t.o+t.cw] : ['','','','',''];
-  const head = ['row_type','period','period_end','weekday','readings','active_days','session_use_percent','full_sessions','avg_session_use_per_active_day','highest_session_percent','weekly_used_percent','peak_weekly_percent','busiest_hour','busiest_day','busiest_day_session_use_percent','first_reading','last_reading','gap_over_3h','tokens_input','tokens_output','tokens_cache_write','tokens_cache_read','tokens_fresh_total','top_model','prompts','tool_calls','file_edits','commands','lines_added','lines_removed','sessions','active_minutes','top_project','cc_messages','cc_sessions','cc_tool_calls','cc_tokens'];
+  const head = ['row_type','period','period_end','weekday','readings','active_days','session_use_percent','full_sessions','avg_session_use_per_active_day','highest_session_percent','weekly_used_percent','peak_weekly_percent','busiest_hour','busiest_day','busiest_day_session_use_percent','first_reading','last_reading','gap_over_3h','tokens_input','tokens_output','tokens_cache_write','tokens_cache_read','tokens_fresh_total','top_model','prompts','tool_calls','file_edits','commands','lines_added','lines_removed','sessions','active_minutes','top_project','cc_messages','cc_sessions','cc_tool_calls','cc_tokens','usage_code_percent','usage_other_percent','chat_conversations','chat_messages_sent'];
   const rows = {day:[], week:[], month:[], billing_period:[]};
   const G = {week:{}, month:{}, billing_period:{}};
   const grp = (type, gk, start, end, dk) => {
-    const g = G[type][gk] || (G[type][gk] = {start, end, n:0, active:0, sess:0, used:0, peak:0, hours:Array(24).fill(0), tok:null, models:{}, bestK:'', bestV:0, gap:false});
+    const g = G[type][gk] || (G[type][gk] = {start, end, n:0, active:0, sess:0, used:0, code:0, other:0, cov:false, peak:0, hours:Array(24).fill(0), tok:null, models:{}, bestK:'', bestV:0, gap:false});
     const dd = days[dk], x = X[dk], t = TK[dk];
-    if (dd) { g.sess += dd.sess; g.used += dd.used; g.peak = Math.max(g.peak, dd.peak); if (dd.sess > 0) g.active++; if (dd.sess > g.bestV) { g.bestV = dd.sess; g.bestK = dk; } if (dd.gap) g.gap = true; }
+    if (dd) { if (hasSplit && dk >= firstActDate) { g.code += dd.code; g.other += dd.other; g.cov = true; } g.sess += dd.sess; g.used += dd.used; g.peak = Math.max(g.peak, dd.peak); if (dd.sess > 0) g.active++; if (dd.sess > g.bestV) { g.bestV = dd.sess; g.bestK = dk; } if (dd.gap) g.gap = true; }
     if (x) { g.n += x.n; x.hours.forEach((v,h) => g.hours[h] += v); }
     if (t) { g.tok = g.tok || {i:0,o:0,cw:0,cr:0}; g.tok.i += t.i; g.tok.o += t.o; g.tok.cw += t.cw; g.tok.cr += t.cr; for (const m in t.m) g.models[m] = (g.models[m]||0) + t.m[m]; }
   };
   for (const dk of dayKeys) {
-    const dd = days[dk] || {sess:0, used:0, peak:0, gap:false}, x = X[dk], t = TK[dk], date = new Date(dk+'T12:00');
+    const dd = days[dk] || {sess:0, used:0, peak:0, gap:false, code:0, other:0}, x = X[dk], t = TK[dk], date = new Date(dk+'T12:00');
     const mx = x ? Math.max(...x.hours) : 0;
-    rows.day.push(['day', dk, dk, WDN[date.getDay()], x?x.n:0, dd.sess>0?1:0, num(dd.sess), num(dd.sess/100), '', num(dd.peak), num(dd.used), x?num(x.peakWeek):'', mx>0?hh(x.hours.indexOf(mx)):'', '', '', x?tt(x.first):'', x?tt(x.last):'', dd.gap?'yes':'', ...tok(t), t?topOf(t.m):'', ...actCols(dk, dk)]);
+    rows.day.push(['day', dk, dk, WDN[date.getDay()], x?x.n:0, dd.sess>0?1:0, num(dd.sess), num(dd.sess/100), '', num(dd.peak), num(dd.used), x?num(x.peakWeek):'', mx>0?hh(x.hours.indexOf(mx)):'', '', '', x?tt(x.first):'', x?tt(x.last):'', dd.gap?'yes':'', ...tok(t), t?topOf(t.m):'', ...actCols(dk, dk), ...extra(dk, dk, dd.code||0, dd.other||0, hasSplit && dk >= firstActDate && !!days[dk])]);
     const ws = new Date(weekStart(date)), we = new Date(ws); we.setDate(we.getDate()+6);
     grp('week', key(ws), key(ws), key(we), dk);
     const mk = dk.slice(0,7), me = new Date(date.getFullYear(), date.getMonth()+1, 0);
@@ -243,7 +386,7 @@ function buildExport(){
   }
   for (const type of ['week','month','billing_period']) for (const gk of Object.keys(G[type]).sort()) {
     const g = G[type][gk], mx = Math.max(...g.hours);
-    rows[type].push([type, type==='month'?gk:g.start, g.end, '', g.n, g.active, num(g.sess), num(g.sess/100), g.active?num(g.sess/g.active):'', num(g.peak), num(g.used), type==='week'&&WP[gk]!==undefined?num(WP[gk]):'', mx>0?hh(g.hours.indexOf(mx)):'', g.bestK, g.bestK?num(g.bestV):'', '', '', g.gap?'yes':'', ...tok(g.tok), g.tok?topOf(g.models):'', ...actCols(g.start, g.end)]);
+    rows[type].push([type, type==='month'?gk:g.start, g.end, '', g.n, g.active, num(g.sess), num(g.sess/100), g.active?num(g.sess/g.active):'', num(g.peak), num(g.used), type==='week'&&WP[gk]!==undefined?num(WP[gk]):'', mx>0?hh(g.hours.indexOf(mx)):'', g.bestK, g.bestK?num(g.bestV):'', '', '', g.gap?'yes':'', ...tok(g.tok), g.tok?topOf(g.models):'', ...actCols(g.start, g.end), ...extra(g.start, g.end, g.code, g.other, g.cov)]);
   }
   return [head, ...rows.day, ...rows.week, ...rows.month, ...rows.billing_period];
 }

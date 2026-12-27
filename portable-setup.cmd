@@ -12,6 +12,7 @@ pause
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-widget.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-tokens.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-refresh.ps1"
 echo.
 echo  Done. The card is on your desktop and starts with Windows.
 pause

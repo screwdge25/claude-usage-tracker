@@ -58,10 +58,10 @@
       const wk = d.getDay() % 6 ? 1 : .25;
       if (rnd() > .8 * wk + .1) continue;
       let msgs = 0, tools = 0, sc = 0;
-      for (let h = 0; h < 1 + Math.floor(rnd() * 3); h++) {
+      for (let h = 0; h < 2 + Math.floor(rnd() * 4); h++) {
         const x = rnd(); let pi = 0, acc = 0; for (let j = 0; j < 4; j++) { acc += W[j]; if (x <= acc) { pi = j; break; } }
-        const pr = 3 + Math.floor(rnd() * 14), ca = pr * (3 + Math.floor(rnd() * 5)), ed = Math.floor(ca * .3);
-        if (i <= 100) act.push([k, 9 + Math.floor(rnd() * 10), P[pi], rnd() > .3 ? 'cli' : 'claude-vscode', pr, ca, ed, Math.floor(ca * .2), Math.floor(ca * .3), Math.floor(ca * .1), Math.floor(rnd() * 4), Math.floor(rnd() * 3), ed * 14, ed * 6, Math.floor((200 + rnd() * 900) * 1000), Math.floor((3 + rnd() * 20) * 1e6)]);
+        const pr = 2 + Math.floor(rnd() * 8), ca = pr * (3 + Math.floor(rnd() * 5)), ed = Math.floor(ca * .3);
+        if (i <= 100) act.push([k, 10 + Math.floor(rnd() * 11), P[pi], rnd() > .3 ? 'cli' : 'claude-vscode', pr, ca, ed, Math.floor(ca * .2), Math.floor(ca * .3), Math.floor(ca * .1), Math.floor(rnd() * 4), Math.floor(rnd() * 3), ed * 14, ed * 6, Math.floor((200 + rnd() * 900) * 1000), Math.floor((3 + rnd() * 20) * 1e6)]);
         msgs += pr * 2; tools += ca;
       }
       for (let s = 0; s < 1 + Math.floor(rnd() * 2); s++) { sc++; if (i <= 100) ses.push([Math.random().toString(16).slice(2, 10), k, k + 'T10:00', k + 'T12:00', Math.round((15 + rnd() * 190) * 10) / 10, 4 + Math.floor(rnd() * 25), 20 + Math.floor(rnd() * 150), P[Math.floor(rnd() * 4)], 'cli']); }
@@ -69,9 +69,48 @@
     }
     window.ACTIVITY = act; window.SESSIONS = ses;
     window.CCSTATS = { totalSessions: daily.reduce((a, d) => a + d.sessionCount, 0), totalMessages: daily.reduce((a, d) => a + d.messageCount, 0), firstSessionDate: daily[0].date, dailyActivity: daily, longestSession: { duration: 11.4 * 36e5, messageCount: 212, timestamp: new Date().toISOString() }, hourCounts: { 10: 40, 14: 90, 15: 120, 21: 60 }, lastComputedDate: dkey(new Date()) };
+
+    // Demo: made-up claude.ai export numbers.
+    const cd = [];
+    for (let i = 300; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      if (rnd() > (d.getDay() % 6 ? .7 : .3)) continue;
+      const c = 1 + Math.floor(rnd() * 4), h = c * (2 + Math.floor(rnd() * 8));
+      cd.push([dkey(d), c, h, h]);
+    }
+    window.CHATS = { imported: new Date().toISOString(), days: cd };
   }
   const A = window.ACTIVITY || [], S = window.SESSIONS || [], CC = window.CCSTATS || null;
   window.hasActivity = A.length > 0;
+
+  // ---- Claude Code vs everything else.
+  // Claude's usage meter covers all your Claude use. A rise of the session meter counts as "Claude Code"
+  // when Claude Code was active in one of the hours it could have happened in; otherwise as chats and other use.
+  // It is an estimate (a rise in an hour with both counts as Code).
+  const CH = new Set();
+  for (const a of A) if (a[4] > 0 || a[5] > 0 || a[14] > 0) CH.add(a[0] + '|' + a[1]);
+  window.firstActDate = A.length ? A.reduce((m, a) => a[0] < m ? a[0] : m, A[0][0]) : null;
+  window.hasSplit = CH.size > 0;
+  window.isCodeRise = function (prevAt, at) {
+    const gap = at - prevAt;
+    let t = new Date(gap <= 3 * 36e5 ? +prevAt : +at - 36e5); t.setMinutes(0, 0, 0);
+    for (; t <= at; t = new Date(+t + 36e5)) if (CH.has(dkey(t) + '|' + t.getHours())) return true;
+    return false;
+  };
+
+  // ---- Chats from your claude.ai data export (data/chats.js): counts per day only
+  const CD = (window.CHATS && window.CHATS.days) || [];
+  window.hasChats = CD.length > 0;
+  window.chatSummary = function (from, to) {
+    const r = { convs: 0, prompts: 0, replies: 0, days: 0, top: null };
+    for (const d of CD) {
+      if (d[0] < from || d[0] > to) continue;
+      r.convs += d[1]; r.prompts += d[2]; r.replies += d[3];
+      if (d[2] + d[1] > 0) r.days++;
+      if (!r.top || d[2] > r.top[2]) r.top = d;
+    }
+    return r;
+  };
   // Totals between two date keys (YYYY-MM-DD, inclusive) from our own log scan.
   window.actSummary = function (from, to) {
     const r = { rows: 0, prompts: 0, calls: 0, edits: 0, cmds: 0, reads: 0, searches: 0, web: 0, agents: 0, added: 0, removed: 0, fresh: 0, cache: 0, projects: {}, sessions: 0, activeMin: 0, longest: null };

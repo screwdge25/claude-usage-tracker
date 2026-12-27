@@ -46,6 +46,7 @@ p{margin:6px 0;font-size:17px;opacity:.92}
 <script src="data/tokens.js" onerror="void 0"></script>
 <script src="data/activity.js" onerror="void 0"></script>
 <script src="data/cc-stats.js" onerror="void 0"></script>
+<script src="data/chats.js" onerror="void 0"></script>
 <script src="data/config.js" onerror="void 0"></script>
 <script src="data/state.js" onerror="void 0"></script>
 <script src="common.js"></script>
@@ -94,8 +95,9 @@ for (const [time, week, session] of list) {
     const rise = session >= prev.session ? session - prev.session : session;
     const gap = at - prev.at;
     const mid = new Date(gap <= 3*3600e3 ? prev.at.getTime() + gap/2 : at.getTime());
-    events.push({at, mid, rise, session, week, newSession: session > 0 && (prev.session === 0 || session < prev.session)});
-  } else events.push({at, mid: at, rise: 0, session, week, newSession: false});
+    const cov = hasSplit && key(at) >= firstActDate;
+    events.push({at, mid, rise, session, week, cov, code: rise > 0 && cov && isCodeRise(prev.at, at), newSession: session > 0 && (prev.session === 0 || session < prev.session)});
+  } else events.push({at, mid: at, rise: 0, session, week, cov: false, code: false, newSession: false});
   prev = {at, session};
 }
 initPeriods(new Date(Math.min(Date.now(), ...list.map(r=>+new Date(r[0])).filter(Boolean), ...tokens.map(t=>+new Date(t[0]+'T12:00')).filter(Boolean)) - 70*864e5), new Date(Date.now() + 70*864e5));
@@ -104,12 +106,13 @@ tokens.forEach(t => { const m = pkey(new Date(t[0]+'T12:00')); if (!months.inclu
 months.sort();
 
 function stats(m){
-  const s = {m, days:{}, hours:Array(24).fill(0), wd:Array(7).fill(0), total:0, sessions:0, peakSession:0, over90:0, maxWeek:0, readings:0};
+  const s = {m, days:{}, hours:Array(24).fill(0), wd:Array(7).fill(0), total:0, sessions:0, peakSession:0, over90:0, maxWeek:0, readings:0, code:0, other:0};
   for (const e of events) {
     if (pkey(e.mid) !== m) continue;
     const k = key(e.mid); s.readings++;
     s.days[k] = (s.days[k]||0) + e.rise; s.total += e.rise;
     s.hours[e.mid.getHours()] += e.rise; s.wd[e.mid.getDay()] += e.rise;
+    if (e.code) s.code += e.rise; else if (e.cov) s.other += e.rise;
     if (e.newSession) s.sessions++;
     s.peakSession = Math.max(s.peakSession, e.session||0); if ((e.session||0) >= 90) s.over90++;
     s.maxWeek = Math.max(s.maxWeek, e.week||0);
@@ -147,7 +150,7 @@ function build(m){
   sl.push({bg:1, html:`<div class="kick">You used</div><div class="big" data-count="${(s.total/100).toFixed(1)}" data-dec="1">0</div><div class="mid">full sessions' worth</div><p>That is ${pct(s.total)} of session meter, over ${s.active} active days and about ${s.sessions} sessions started.</p>${p?`<p class="small">${p.total? (s.total>=p.total?'Up ':'Down ')+Math.abs(Math.round((s.total/p.total-1)*100))+'% on '+plabel(pm):''}</p>`:''}`});
   if (hasTok) {
     const models = Object.entries(s.tok.models).sort((a,b)=>b[1]-a[1]);
-    sl.push({bg:2, html:`<div class="kick">Tokens burned</div><div class="big" data-count="${s.tok.fresh}" data-tok="1">0</div><div class="mid">tokens</div><p>Input, output and cache writes in Claude Code, plus ${human(s.tok.cache)} cheap cache reads.</p>${models.map(([n,v])=>`<p class="small">${n}: ${Math.round(v/s.tok.fresh*100)}%</p>`).join('')}<p class="small">Claude Code only (terminal and VS Code). Chats on claude.ai are not included.</p>`});
+    sl.push({bg:2, html:`<div class="kick">Tokens burned</div><div class="big" data-count="${s.tok.fresh}" data-tok="1">0</div><div class="mid">tokens</div><p>Input, output and cache writes in Claude Code, plus ${human(s.tok.cache)} cheap cache reads.</p>${models.map(([n,v])=>`<p class="small">${n}: ${Math.round(v/s.tok.fresh*100)}%</p>`).join('')}<p class="small">Claude Code only (terminal, VS Code, Desktop app Code tab).</p>`});
   }
   if (s.top) {
     const tt = hasTok && s.tok.days[s.top] ? `<p>${human(s.tok.days[s.top])} tokens that day.</p>` : '';
@@ -164,11 +167,19 @@ function build(m){
       const pr = Object.entries(act.projects), byTok = pr.some(x => x[1].fresh > 0), val = p => byTok ? p.fresh : p.prompts;
       const tot = pr.reduce((a, x) => a + val(x[1]), 0) || 1, rows = pr.sort((x, y) => val(y[1]) - val(x[1]));
       if (rows.length) sl.push({bg:1, html:`<div class="kick">Your main project</div><div class="big">${rows[0][0]}</div><div class="mid">${Math.round(val(rows[0][1])/tot*100)}% of your ${byTok?'tokens':'prompts'}</div><p>${rows[0][1].prompts} prompts and ${rows[0][1].edits} file edits there.</p>${rows.slice(1,4).map(([n,p])=>`<p class="small">${n}: ${Math.round(val(p)/tot*100)}%</p>`).join('')}`});
-      sl.push({bg:4, html:`<div class="kick">What Claude did for you</div><div class="big" data-count="${act.prompts}">0</div><div class="mid">prompts answered</div><p>${act.calls} tool calls: ${act.edits} file edits, ${act.cmds} commands run, ${act.reads} files read.</p><p>${act.added||act.removed?`About +${humanNum(act.added)} / -${humanNum(act.removed)} lines changed.`:''}</p><p class="small">Claude Code only (terminal and VS Code). Counts only, nothing else is stored.</p>`});
+      sl.push({bg:4, html:`<div class="kick">What Claude did for you</div><div class="big" data-count="${act.prompts}">0</div><div class="mid">prompts answered</div><p>${act.calls} tool calls: ${act.edits} file edits, ${act.cmds} commands run, ${act.reads} files read.</p><p>${act.added||act.removed?`About +${humanNum(act.added)} / -${humanNum(act.removed)} lines changed.`:''}</p><p class="small">Claude Code only (terminal, VS Code, Desktop app Code tab). Counts only, nothing else is stored.</p>`});
       if (act.longest) sl.push({bg:2, html:`<div class="kick">Longest session</div><div class="big">${fmtDur(act.longest[4])}</div><div class="mid">of active work</div><p>${longDate(act.longest[1])}, in ${act.longest[7]}.</p><p class="small">${act.sessions} sessions this month, ${fmtDur(act.activeMin/act.sessions)} on average.</p>`});
     } else if (cc.days > 0) {
       sl.push({bg:4, html:`<div class="kick">Claude Code says</div><div class="big" data-count="${cc.messages}">0</div><div class="mid">messages</div><p>${cc.sessions} sessions and ${cc.tools} tool calls.</p><p class="small">From Claude Code's own /stats numbers.</p>`});
     }
+  }
+  if (hasSplit && s.code + s.other > 0) {
+    const pc = Math.round(s.code / (s.code + s.other) * 100);
+    sl.push({bg:3, html:`<div class="kick">Where your usage went</div><div class="big" data-count="${pc}" data-suffix="%">0</div><div class="mid">Claude Code</div><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:20px 0;background:rgba(255,255,255,.22)"><i style="width:${pc}%;background:#fff"></i></div><p>${100-pc}% went to chats and other use.</p><p class="small">An estimate: meter rises in hours with Claude Code activity count as Code.</p>`});
+  }
+  {
+    const cs = hasChats ? chatSummary(m, key(endOf(m))) : null;
+    if (cs && cs.prompts > 0) sl.push({bg:5, html:`<div class="kick">Your chats</div><div class="big" data-count="${cs.prompts}">0</div><div class="mid">messages you sent</div><p>${cs.convs} new chats on claude.ai and the Desktop app.</p>${cs.top?`<p class="small">Busiest chat day: ${longDate(cs.top[0])}, ${cs.top[2]} messages.</p>`:''}<p class="small">From your claude.ai export. Counts only.</p>`});
   }
   sl.push({bg:7, html:`<div class="kick">Closest calls</div><div class="big" data-count="${Math.round(s.peakSession)}" data-suffix="%">0</div><div class="mid">highest session</div><p>Your weekly allowance peaked at ${pct(s.maxWeek)}.</p><p>${s.over90?`You were at 90% or more of a session in ${s.over90} readings.`:'You never got near the end of a session.'}</p>`});
   sl.push({bg:8, html:`<div class="kick">${monthName} in short</div><div class="sum"><div><b>${pct(s.total)}</b><span>session use</span></div>${hasTok?`<div><b>${human(s.tok.fresh)}</b><span>tokens</span></div>`:`<div><b>${s.sessions}</b><span>sessions</span></div>`}<div><b>${s.top?longDate(s.top).split(' ').slice(0,2).join(' '):'-'}</b><span>biggest day</span></div><div><b>${s.total?WD[argmax(s.wd)].slice(0,3):'-'}</b><span>busiest weekday</span></div><div><b>${s.total?pad(argmax(s.hours))+':00':'-'}</b><span>power hour</span></div><div><b>${s.streak}</b><span>day streak</span></div></div>${s.total?`<p style="margin-top:18px"><span class="tag">${persona(argmax(s.hours))}</span></p>`:''}`});
