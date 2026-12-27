@@ -1,7 +1,7 @@
 // Shared by dashboard.html and wrapped.html.
 // Reads data/config.js (your settings) and data/state.js (written by collect.ps1).
 (function () {
-  const CFG = Object.assign({ resetMode: 'auto', resetDay: 1, resetHour: 0, resetMinute: 0, cycleDay: 1, renewals: [] }, window.CONFIG || {});
+  const CFG = Object.assign({ resetMode: 'auto', resetDay: 1, resetHour: 0, resetMinute: 0, cycleDay: 1, renewals: [], planPrice: 20 }, window.CONFIG || {});
   window.CFG = CFG;
 
   // Weekly reset: detected from the "resets ..." text of the latest reading, unless set by hand.
@@ -139,4 +139,61 @@
   window.ccDates = () => CC ? (CC.dailyActivity || []).map(d => d.date) : [];
   window.fmtDur = m => m >= 60 ? Math.floor(m / 60) + 'h ' + Math.round(m % 60) + 'm' : Math.round(m) + ' min';
   window.humanNum = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(Math.round(n));
+  // ---- "Would have cost": the same tokens priced at Anthropic's published API list prices.
+  // USD per million tokens: [input, cache write (5 min), cache read, output]. Source: platform.claude.com/docs/en/about-claude/pricing
+  // (checked Dec 2026). If prices change, edit this table. Your plan is a flat price: this only shows what the usage is worth.
+  const PR = {
+    'fable 5.2': [8, 10, .2, 40], 'fable 5.1': [10, 12.5, .25, 50], 'fable 5': [10, 12.5, 1, 50],
+    'mythos 5.2': [8, 10, .2, 40], 'mythos 5.1': [10, 12.5, .25, 50], 'mythos 5': [10, 12.5, 1, 50],
+    'opus 5.6': [4, 5, .2, 20], 'opus 5.5': [4, 5, .2, 20], 'opus 5': [5, 6.25, .5, 25], 'opus 4.8': [5, 6.25, .5, 25], 'opus 4.7': [5, 6.25, .5, 25],
+    'opus 4.6': [5, 6.25, .5, 25], 'opus 4.5': [5, 6.25, .5, 25], 'opus 4.1': [15, 18.75, 1.5, 75], 'opus 4': [15, 18.75, 1.5, 75], 'opus 3': [15, 18.75, 1.5, 75],
+    'sonnet 5.6': [2, 2.5, .1, 10], 'sonnet 5.5': [2, 2.5, .1, 10], 'sonnet 5': [2, 2.5, .2, 10],
+    'sonnet 4.6': [3, 3.75, .3, 15], 'sonnet 4.5': [3, 3.75, .3, 15], 'sonnet 4': [3, 3.75, .3, 15], 'sonnet 3.7': [3, 3.75, .3, 15], 'sonnet 3.5': [3, 3.75, .3, 15],
+    'haiku 5.5': [.1, .125, .01, .5], 'haiku 4.5': [1, 1.25, .1, 5], 'haiku 3.5': [.8, 1, .08, 4], 'haiku 3': [.25, .3, .03, 1.25]
+  };
+  const LATEST = { fable: '5.2', mythos: '5.2', opus: '5.6', sonnet: '5.6', haiku: '5.5' };
+  window.modelFamily = model => {
+    const m = /(opus|sonnet|haiku|fable|mythos)/i.exec(model || '');
+    return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : 'Other';
+  };
+  function priceOf(model) {
+    const s = String(model || '');
+    let m = /(opus|sonnet|haiku|fable|mythos)[-_ ](\d{1,2})(?:[-.](\d{1,2}))?(?!\d)/i.exec(s), fam, ver;
+    if (m) { fam = m[1].toLowerCase(); ver = m[2] + (m[3] ? '.' + m[3] : ''); }
+    else if ((m = /claude-(\d)(?:-(\d))?-(opus|sonnet|haiku)/i.exec(s))) { fam = m[3].toLowerCase(); ver = m[1] + (m[2] ? '.' + m[2] : ''); }
+    else return null;
+    if (PR[fam + ' ' + ver]) return { p: PR[fam + ' ' + ver], exact: true };
+    if (PR[fam + ' ' + ver.split('.')[0]]) return { p: PR[fam + ' ' + ver.split('.')[0]], exact: false };
+    return { p: PR[fam + ' ' + LATEST[fam]], exact: false };
+  }
+  // One token row -> dollars. Unknown model names count as 0 and are reported via .known = false.
+  window.apiCost = (model, i, o, cw, cr) => {
+    const x = priceOf(model);
+    if (!x) return { usd: 0, known: false, exact: false };
+    const p = x.p;
+    return { usd: ((+i || 0) * p[0] + (+cw || 0) * p[1] + (+cr || 0) * p[2] + (+o || 0) * p[3]) / 1e6, known: true, exact: x.exact };
+  };
+  // Rows are [date, hour, model, input, output, cache_write, cache_read] as in data/tokens.js.
+  window.apiCostRows = rows => {
+    const r = { usd: 0, byFamily: {}, days: new Set(), approx: false, unknown: 0 };
+    for (const [d, , model, i, o, cw, cr] of rows) {
+      const c = window.apiCost(model, i, o, cw, cr);
+      if (!c.known) { r.unknown++; continue; }
+      r.usd += c.usd; r.days.add(d); if (!c.exact) r.approx = true;
+      const f = window.modelFamily(model); r.byFamily[f] = (r.byFamily[f] || 0) + c.usd;
+    }
+    return r;
+  };
+  window.fmtUsd = n => n >= 1000 ? '$' + Math.round(n).toLocaleString('en-US') : n >= 100 ? '$' + Math.round(n) : '$' + n.toFixed(2);
+  window.planPrice = () => { const v = +CFG.planPrice; return v > 0 ? v : 20; };
+
+  // Demo data for the dashboard (made-up tokens so the cost box has something to show).
+  if (location.search.includes('demo') && !(window.TOKENS || []).length) {
+    let r = 5; const rnd = () => (r = (r * 48271) % 2147483647) / 2147483647;
+    window.TOKENS = [];
+    for (const a of window.ACTIVITY || []) if (rnd() < .55) {
+      const m = rnd() < .7 ? 'claude-opus-4-6' : rnd() < .8 ? 'claude-sonnet-4-6' : 'claude-haiku-4-5-20251001';
+      window.TOKENS.push([a[0], a[1], m, Math.round(rnd() * 4000), Math.round(rnd() * 30000), Math.round(rnd() * 90000), Math.round(rnd() * 2.5e6)]);
+    }
+  }
 })();

@@ -39,27 +39,29 @@ The usage percentages (`/usage`) cover **all** your Claude use. The detailed cou
 ## Install
 
 You need **Windows 10/11** and [Claude Code](https://claude.com/product/claude-code) installed and signed in to your plan
-(test it: `claude -p "/usage"` should print your usage). Pick one of the three ways.
+(test it: `claude -p "/usage"` should print your usage). Pick one of the three ways. The portable zip is the safest to start with: it holds only readable scripts.
 
-### Option 1: installer (easiest)
+### Option 1: portable zip (recommended)
 
-1. Download `ClaudeUsageTracker-Setup.exe` from the [Releases](../../releases) page and run it.
+1. Download `ClaudeUsageTracker-portable.zip` from [Releases](../../releases) and unzip it **where you want to keep it**
+   (for example `D:\Tools\ClaudeUsageTracker`). Your data is saved in a `data` folder next to the scripts.
+2. Right-click **`portable-setup.ps1`** and choose **Run with PowerShell** (on Windows 11: Show more options first). It registers the recorder, the card and the token counter so they run from that folder.
+3. To remove: right-click `portable-remove.ps1` and choose **Run with PowerShell**. Your `data` folder stays, so delete it yourself if you want it gone.
+
+If you move the folder later, run `portable-setup.ps1` again. Nothing is copied to other places on your disk.
+
+### Option 2: installer `.exe` (not on the Releases page for now)
+
+The installer is **not published on Releases at the moment**: some antivirus programs flag the unsigned file with a generic "Evo-gen" label (see "Is it safe?" below).
+Build it yourself with `bash installer/build.sh` (needs Go 1.21+), or use the portable zip. Once built:
+
+1. Run `dist\ClaudeUsageTracker-Setup.exe`.
 2. Windows may say "Windows protected your PC" because the file is not code-signed (that costs money and this is a hobby project):
    click **More info**, then **Run anyway**.
 3. Done. The card appears on your desktop and starts with Windows. The Start Menu gets *Claude usage widget*, *dashboard*,
    *Wrapped* and *Uninstall* (also listed in Windows Apps & features).
 
 It installs for your user only (`%LOCALAPPDATA%\Claude Usage Tracker`), needs no admin rights, and runs the readable scripts from this repo.
-You can check the download against the `.sha256` file next to it. Releases are built by GitHub Actions straight from this source.
-
-### Option 2: portable (unzip and go)
-
-1. Download `ClaudeUsageTracker-portable.zip` from [Releases](../../releases) and unzip it **where you want to keep it**
-   (for example `D:\Tools\ClaudeUsageTracker`). Your data is saved in a `data` folder next to the scripts.
-2. Double-click **`portable-setup.cmd`**. It registers the recorder, the card and the token counter so they run from that folder.
-3. To remove: double-click `portable-remove.cmd`. Your `data` folder stays, so delete it yourself if you want it gone.
-
-If you move the folder later, run `portable-setup.cmd` again. Nothing is copied to other places on your disk.
 
 ### Option 3: from source (PowerShell 5.1)
 
@@ -131,7 +133,7 @@ Claude's billing date cannot be read without your login, so it is entered once i
 `day`, `week` (from your weekly reset), `month` (calendar) and, if you set renewal dates, `billing_period`.
 Columns: readings, active days, session use (% and full sessions), average per active day, highest session,
 weekly allowance used and weekly peak, busiest hour and busiest day, first/last reading, gap flag,
-tokens (input, output, cache write, cache read, fresh total) and top model.
+tokens (input, output, cache write, cache read, fresh total), top model and `api_cost_usd` (see below).
 Token columns are filled when the token tracker is installed. Filter by `row_type` in Excel or Sheets.
 
 ## Activity (projects, tools, sessions)
@@ -151,6 +153,17 @@ It can lag behind (the dashboard shows when it was last updated).
 Output: `data/activity.csv`, `data/sessions.csv`, `data/activity.js`, `data/cc-stats.js`. They show up in the dashboard
 ("Projects and activity"), in Wrapped (main project, what Claude did, longest session) and in the CSV export.
 Project names are your folder names, so check screenshots before sharing them.
+
+## What it would have cost (API prices)
+
+The dashboard ("Projects and activity", **What it would have cost on the API**), Wrapped (a slide called "If it were the API") and the CSV (`api_cost_usd`)
+price your Claude Code tokens at Anthropic's published API list prices, per model, and compare that with your plan price.
+Your plan is a flat price, so you do not pay this. It is just a way to see what the usage is worth.
+
+- It uses the per-model token counts the tracker already keeps (input, output, cache write, cache read). Cache writes are priced at the 5-minute rate.
+- The price table is at the top of `common.js` (checked December 2026, from Anthropic's pricing page). If prices change, edit it. Unknown model names use the closest known price.
+- Your plan price defaults to 20 (USD per month). Change it with `planPrice` in `data/config.js`, for example `window.CONFIG = { planPrice: 17 };` (keep your other settings in that object).
+- Claude Code only, like the token counts. Chats on claude.ai are not in it.
 
 ## What the numbers mean
 
@@ -173,9 +186,30 @@ Project names are your folder names, so check screenshots before sharing them.
 | `widget.ps1` | desktop card, tray icon, settings window |
 | `dashboard.html`, `wrapped.html`, `common.js` | the pages (static, they open in your browser) |
 | `install*.ps1`, `uninstall*.ps1`, `make-shortcuts.ps1` | scheduled tasks, Startup and Start Menu shortcuts |
-| `portable-setup.cmd`, `portable-remove.cmd` | double-click versions of the above for the portable zip |
+| `portable-setup.ps1`, `portable-remove.ps1` | right-click, Run with PowerShell: setup and removal for the portable zip |
 | `installer/` | source of the Setup `.exe` (Go, standard library only) and the build scripts |
 | `data/` | your data and settings (kept out of Git on purpose) |
+
+## Is it safe? (SmartScreen and antivirus warnings)
+
+The installer `.exe` is **not code-signed** and is a brand-new file nobody has run yet, so Windows SmartScreen and some antivirus programs (Norton, Avast, AVG and others)
+may warn about it or quarantine it, often with a generic name like "Evo-gen" or "Gen". That is a reputation and heuristic guess, not a finding.
+The installer does things that heuristics watch for: it creates scheduled tasks, writes to your user registry and starts PowerShell scripts.
+
+What it does and does not do:
+
+- It never connects to the internet, never asks for your login or session key, and stores counts only (no prompt text, chat text or code).
+- The only command it runs for data is your own `claude -p "/usage"`, plus reading Claude Code's local logs in `~/.claude`.
+- Everything is plain text in this repository: the PowerShell scripts, the dashboard and the installer source (`installer/main.go`, which has no networking code).
+
+Check it yourself before running anything:
+
+1. Compare the SHA-256 of the download with the `.sha256` file on the release page: `Get-FileHash .\ClaudeUsageTracker-Setup.exe`.
+2. Upload the file to virustotal.com. A couple of generic heuristic hits are common for unsigned installers. A named malware family is not: do not run it then, and open an issue.
+3. Prefer not to run an `.exe` at all? Use the **portable zip**. It contains only the readable scripts, and you can read them first.
+4. Or build the installer yourself from source: `bash installer/build.sh` (needs Go).
+
+If your antivirus quarantines a file, restore it only after the steps above, and exclude that one file, not a whole folder. Report false positives to your antivirus vendor.
 
 ## Limits
 

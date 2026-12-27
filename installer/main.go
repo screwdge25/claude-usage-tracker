@@ -21,7 +21,7 @@ var payload embed.FS
 
 const (
 	appName      = "Claude Usage Tracker"
-	appVersion   = "1.1.0"
+	appVersion   = "1.2.0"
 	exeName      = "ClaudeUsageTracker.exe"
 	uninstallKey = `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeUsageTracker`
 

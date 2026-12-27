@@ -14,7 +14,7 @@ $script:lastResetsText = ''
 
 # Settings live in data\config.js (written by the Settings window, or edit by hand).
 function Load-Config {
-    $c = @{ resetMode = 'auto'; resetDay = 1; resetHour = 0; resetMinute = 0; cycleDay = 1; renewals = @() }
+    $c = @{ resetMode = 'auto'; resetDay = 1; resetHour = 0; resetMinute = 0; cycleDay = 1; renewals = @(); planPrice = 20 }
     if (Test-Path $cfgFile) {
         try {
             $raw = (Get-Content $cfgFile -Raw) -replace '^\s*window\.CONFIG\s*=\s*', '' -replace ';\s*$', ''
@@ -23,6 +23,7 @@ function Load-Config {
             if ($null -ne $j.resetDay) { $c.resetDay = [int]$j.resetDay }
             if ($null -ne $j.resetHour) { $c.resetHour = [int]$j.resetHour }
             if ($null -ne $j.resetMinute) { $c.resetMinute = [int]$j.resetMinute }
+            if ($j.planPrice -and [double]$j.planPrice -gt 0) { $c.planPrice = [double]$j.planPrice }
             if ($j.cycleDay) { $c.cycleDay = [Math]::Max(1, [Math]::Min(31, [int]$j.cycleDay)) }
             foreach ($s in @($j.renewals)) {
                 try { $c.renewals += [datetime]::ParseExact([string]$s, 'yyyy-MM-dd', $inv) } catch {}
@@ -357,7 +358,7 @@ function Save-Settings {
     $list = (@($dates | ForEach-Object { '"' + $_.ToString('yyyy-MM-dd', $inv) + '"' }) -join ',')
     $mode = if ($manual) { 'manual' } else { 'auto' }
     $day = [Math]::Max(0, [int]$e.DayBox.SelectedIndex)
-    $json = 'window.CONFIG={{"resetMode":"{0}","resetDay":{1},"resetHour":{2},"resetMinute":{3},"cycleDay":{4},"renewals":[{5}]}};' -f $mode, $day, $h, $mi, [int]$script:cfg.cycleDay, $list
+    $json = 'window.CONFIG={{"resetMode":"{0}","resetDay":{1},"resetHour":{2},"resetMinute":{3},"cycleDay":{4},"renewals":[{5}],"planPrice":{6}}};' -f $mode, $day, $h, $mi, [int]$script:cfg.cycleDay, $list, ([double]$script:cfg.planPrice).ToString($inv)
     Set-Content -Path $cfgFile -Value $json -Encoding ASCII
     $script:dlgWin.Close()
     try { Update-Card } catch {}
