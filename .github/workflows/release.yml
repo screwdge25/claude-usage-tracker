@@ -1,0 +1,25 @@
+# Builds the installer and the portable zip from the public source when you push a tag like v1.0.0,
+# so anyone can check that the downloads match the code.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - run: bash installer/build.sh
+      - run: bash installer/build-portable.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ClaudeUsageTracker-Setup.exe
+            dist/ClaudeUsageTracker-Setup.exe.sha256
+            dist/ClaudeUsageTracker-portable.zip
+            dist/ClaudeUsageTracker-portable.zip.sha256
