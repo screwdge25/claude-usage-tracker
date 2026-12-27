@@ -26,6 +26,7 @@ try {
     $since = [datetime]'2000-01-01'
     if (Test-Path $actCsv) {
         foreach ($r in (Import-Csv $actCsv)) {
+            if ($r.entrypoint -eq 'sdk-cli' -and [long]$r.tool_calls -eq 0 -and [long]$r.fresh_tokens -eq 0) { continue }
             $existing[('{0}|{1}|{2}|{3}' -f $r.date, $r.hour, $r.project, $r.entrypoint)] = @(
                 [long]$r.prompts, [long]$r.tool_calls, [long]$r.edits, [long]$r.commands, [long]$r.reads, [long]$r.searches,
                 [long]$r.web, [long]$r.agents, [long]$r.lines_added, [long]$r.lines_removed, [long]$r.fresh_tokens, [long]$r.cache_read_tokens)
@@ -76,7 +77,8 @@ try {
             if ($line.Contains('"type":"user"')) {
                 # A prompt you typed: not a tool result, not a subagent, not an injected or command-output line.
                 if (-not $line.Contains('"isSidechain":true') -and -not $line.Contains('"isMeta":true') -and
-                    -not $line.Contains('"type":"tool_result"') -and -not $line.Contains('local-command-')) {
+                    -not $line.Contains('"type":"tool_result"') -and -not $line.Contains('local-command-') -and
+                    -not $line.Contains('<command-name>')) {
                     if (-not $fresh.ContainsKey($key)) { $fresh[$key] = New-Object 'long[]' 12 }
                     $fresh[$key][0] += 1
                     $s.prompts = $s.prompts + 1
@@ -153,7 +155,9 @@ try {
 
     # Sessions: whole session logs seen in this run replace the older entry.
     $old = @{}
-    if (Test-Path $sesCsv) { foreach ($r in (Import-Csv $sesCsv)) { $old[$r.session] = $r } }
+    if (Test-Path $sesCsv) { foreach ($r in (Import-Csv $sesCsv)) {
+        if ($r.entrypoint -eq 'sdk-cli' -and [long]$r.tool_calls -eq 0) { continue }
+        $old[$r.session] = $r } }
     foreach ($id in $sess.Keys) {
         $s = $sess[$id]
         if ($s.prompts -eq 0 -and $s.calls -eq 0) { continue }

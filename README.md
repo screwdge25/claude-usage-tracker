@@ -32,7 +32,7 @@ Everything is read from your own computer. Nothing is sent anywhere, and nothing
 | Your settings, `data/config.js` | weekly reset override, billing renewal dates | billing-month "Wrapped" |
 
 **No password, cookie, session key or token is read, stored or sent.** The tracker never stores prompt text or code, only counts.
-Claude Code logs cover the terminal and VS Code only, so chats on claude.ai or in the Desktop app are not included.
+The usage percentages (`/usage`) cover **all** your Claude use. The detailed counts (tokens, projects, activity) come from Claude Code's logs, so they cover Claude Code in the terminal, in VS Code and in the Desktop app's Code tab. Normal chats on claude.ai or in the Desktop app leave no such logs and are not included in those counts.
 
 ## Install
 
@@ -132,7 +132,7 @@ Project names are your folder names, so check screenshots before sharing them.
   "Today" and "this month" are therefore the sum of how far the 5-hour **session** meter rose
   (100% = one full session). The weekly figure is kept as a second column.
 - Readings are 30 minutes apart, so hourly stats are estimates.
-- Tokens come only from Claude Code (terminal and VS Code). Chats on claude.ai or in the Desktop app are not included.
+- Tokens and activity come only from Claude Code (terminal, VS Code, the Desktop app's Code tab). Normal chats on claude.ai or in the Desktop app are not included. The usage percentages do include them.
 
 ## Files
 
