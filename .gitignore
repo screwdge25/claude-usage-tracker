@@ -1,0 +1,6 @@
+# your own usage history and settings - never publish these
+data/
+# build output and temp files
+dist/
+installer/payload/
+*.lnk
