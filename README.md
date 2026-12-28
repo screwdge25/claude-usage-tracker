@@ -7,9 +7,11 @@ claude.ai only shows you the current week. This keeps the history: a desktop car
 a dashboard with a calendar, a monthly "Wrapped", and a one-file CSV export.
 
 <p align="center">
-  <img src="docs/dashboard.png" width="560" alt="Dashboard">&nbsp;
-  <img src="docs/wrapped-cover.png" width="200" alt="Wrapped cover">&nbsp;
-  <img src="docs/wrapped-finale.png" width="200" alt="Wrapped verdict">
+  <img src="docs/dashboard.png" width="760" alt="Dashboard">
+</p>
+<p align="center">
+  <img src="docs/wrapped-cover.png" width="240" alt="Wrapped cover">&nbsp;&nbsp;
+  <img src="docs/wrapped-finale.png" width="240" alt="Wrapped verdict">
 </p>
 <p align="center"><sub>Screenshots use the built-in demo data (made-up numbers).</sub></p>
 
