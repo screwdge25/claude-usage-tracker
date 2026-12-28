@@ -39,7 +39,7 @@ The usage percentages (`/usage`) cover **all** your Claude use. The detailed cou
 ## Install
 
 You need **Windows 10/11** and [Claude Code](https://claude.com/product/claude-code) installed and signed in to your plan
-(test it: `claude -p "/usage"` should print your usage). Pick one of the three ways. The portable zip is the safest to start with: it holds only readable scripts.
+(test it: `claude -p "/usage"` should print your usage). Pick one of the two ways. Both run only the readable scripts in this repo.
 
 ### Option 1: portable zip (recommended)
 
@@ -50,20 +50,10 @@ You need **Windows 10/11** and [Claude Code](https://claude.com/product/claude-c
 
 If you move the folder later, run `portable-setup.ps1` again. Nothing is copied to other places on your disk.
 
-### Option 2: installer `.exe` (not on the Releases page for now)
+> **Your history lives in the `data` folder of the copy you installed.** The portable zip and a source checkout each keep their *own* `data` folder, so switching between them starts with an empty history.
+> To switch, copy the old `data\readings.csv` (and `config.js`) into the new `data` folder before the first run, or merge the old `readings.csv` into the new one. Never delete the old `data` folder until the new dashboard shows your history.
 
-The installer is **not published on Releases at the moment**: some antivirus programs flag the unsigned file with a generic "Evo-gen" label (see "Is it safe?" below).
-Build it yourself with `bash installer/build.sh` (needs Go 1.21+), or use the portable zip. Once built:
-
-1. Run `dist\ClaudeUsageTracker-Setup.exe`.
-2. Windows may say "Windows protected your PC" because the file is not code-signed (that costs money and this is a hobby project):
-   click **More info**, then **Run anyway**.
-3. Done. The card appears on your desktop and starts with Windows. The Start Menu gets *Claude usage widget*, *dashboard*,
-   *Wrapped* and *Uninstall* (also listed in Windows Apps & features).
-
-It installs for your user only (`%LOCALAPPDATA%\Claude Usage Tracker`), needs no admin rights, and runs the readable scripts from this repo.
-
-### Option 3: from source (PowerShell 5.1)
+### Option 2: from source (PowerShell 5.1)
 
 Clone or download this repo, then in the folder:
 
@@ -74,8 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\install-tokens.ps1   # token and acti
 powershell -ExecutionPolicy Bypass -File .\install-refresh.ps1  # dashboard buttons (Refresh stats, Import chats)
 ```
 
-Remove with the matching `uninstall*.ps1`. Build the installer yourself with `installer/build.sh` (needs Go 1.21+),
-and the zip with `installer/build-portable.sh`.
+Remove with the matching `uninstall*.ps1`. The release zip is built from this repo by `installer/build-portable.sh`.
 
 ## Refresh stats
 
@@ -85,7 +74,7 @@ The data updates by itself (usage every 30 minutes, tokens and activity every ho
   Your browser may ask to open "Console Window Host" (Windows' name for the program that starts the tracker hidden): allow it (tick "always allow" if you like).
 - **Desktop card:** the round arrow in the header, or right-click, **Refresh stats now** (same in the tray menu).
 
-How the dashboard button works: the installer registers a small `claudeusage://` link for your user. It only accepts two requests,
+How the dashboard button works: the setup registers a small `claudeusage://` link for your user. It only accepts two requests,
 `refresh` and `import` (chat counts), and runs `handle-url.ps1` from this folder. It cannot run anything else and sends nothing out.
 Remove it with `uninstall-refresh.ps1`. In the manual install, add it with `install-refresh.ps1`.
 
@@ -187,29 +176,25 @@ Your plan is a flat price, so you do not pay this. It is just a way to see what 
 | `dashboard.html`, `wrapped.html`, `common.js` | the pages (static, they open in your browser) |
 | `install*.ps1`, `uninstall*.ps1`, `make-shortcuts.ps1` | scheduled tasks, Startup and Start Menu shortcuts |
 | `portable-setup.ps1`, `portable-remove.ps1` | right-click, Run with PowerShell: setup and removal for the portable zip |
-| `installer/` | source of the Setup `.exe` (Go, standard library only) and the build scripts |
+| `installer/` | build script for the release zip (`build-portable.sh`) |
 | `data/` | your data and settings (kept out of Git on purpose) |
 
 ## Is it safe? (SmartScreen and antivirus warnings)
 
-The installer `.exe` is **not code-signed** and is a brand-new file nobody has run yet, so Windows SmartScreen and some antivirus programs (Norton, Avast, AVG and others)
-may warn about it or quarantine it, often with a generic name like "Evo-gen" or "Gen". That is a reputation and heuristic guess, not a finding.
-The installer does things that heuristics watch for: it creates scheduled tasks, writes to your user registry and starts PowerShell scripts.
+There is no `.exe` here on purpose: the release is a zip of plain-text scripts, so you can read everything before you run it. Windows may still show a SmartScreen or "downloaded from the internet" warning for the scripts, because they are not code-signed (that costs money and this is a hobby project).
+The setup does things that antivirus heuristics watch for: it creates scheduled tasks, writes to your user registry (the `claudeusage://` link) and starts PowerShell scripts.
 
 What it does and does not do:
 
 - It never connects to the internet, never asks for your login or session key, and stores counts only (no prompt text, chat text or code).
 - The only command it runs for data is your own `claude -p "/usage"`, plus reading Claude Code's local logs in `~/.claude`.
-- Everything is plain text in this repository: the PowerShell scripts, the dashboard and the installer source (`installer/main.go`, which has no networking code).
+- Everything is plain text in this repository. The `claudeusage://` handler accepts only `refresh` and `import` and validates its input.
 
 Check it yourself before running anything:
 
-1. Compare the SHA-256 of the download with the `.sha256` file on the release page: `Get-FileHash .\ClaudeUsageTracker-Setup.exe`.
-2. Upload the file to virustotal.com. A couple of generic heuristic hits are common for unsigned installers. A named malware family is not: do not run it then, and open an issue.
-3. Prefer not to run an `.exe` at all? Use the **portable zip**. It contains only the readable scripts, and you can read them first.
-4. Or build the installer yourself from source: `bash installer/build.sh` (needs Go).
-
-If your antivirus quarantines a file, restore it only after the steps above, and exclude that one file, not a whole folder. Report false positives to your antivirus vendor.
+1. Compare the SHA-256 of the zip with the `.sha256` file on the release page: `Get-FileHash .\ClaudeUsageTracker-portable.zip`.
+2. Upload the zip to virustotal.com, or just open the `.ps1` files in a text editor and read them.
+3. If your antivirus quarantines a file, restore it only after the steps above, and exclude that one file, not a whole folder. Report false positives to your antivirus vendor.
 
 ## Limits
 
